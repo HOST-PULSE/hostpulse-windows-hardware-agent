@@ -17,8 +17,8 @@ type CpuPayload struct {
 }
 
 type DiskPayload struct {
-	Token     string       `json:"token"`
-	Timestamp int64        `json:"timestamp"`
+	Token     string               `json:"token"`
+	Timestamp int64                `json:"timestamp"`
 	Disks     []AdvancedDiskStatus `json:"disks"`
 }
 
@@ -29,8 +29,8 @@ type MemoryHardwarePayload struct {
 }
 
 type PowerSupplyHardwarePayload struct {
-	Token        string              `json:"token"`
-	Timestamp    int64               `json:"timestamp"`
+	Token         string              `json:"token"`
+	Timestamp     int64               `json:"timestamp"`
 	PowerSupplies []PowerSupplyStatus `json:"power_supplies"`
 }
 
@@ -108,7 +108,7 @@ func sendDiskData(url string, token string) {
 	}
 
 	if jsonData, err := json.Marshal(payload); err == nil {
-		sendRequest(url, jsonData, "Disks",token)
+		sendRequest(url, jsonData, "Disks", token)
 	}
 }
 
@@ -221,7 +221,7 @@ func SendStaticHardwareInfo(baseURL string, token string) {
 
 	if jsonData, err := json.Marshal(payload); err == nil {
 		// Использует уже готовую функцию sendRequest из poller.go
-		sendRequest(fullURL, jsonData, "StaticInfo",token)
+		sendRequest(fullURL, jsonData, "StaticInfo", token)
 	}
 }
 
@@ -236,8 +236,7 @@ func sendRequest(url string, jsonData []byte, workerName string, token string) {
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Agent-Type", "agent_hardware_windows")
 	req.Header.Set("X-Agent-Token", token)
-	client := &http.Client{Timeout: 4 * time.Second}
-	resp, err := client.Do(req)
+	resp, err := DoRequest(req, 4*time.Second)
 	if err != nil {
 		fmt.Printf(" [❌ %s ERROR] Не удалось отправить данные: %v\n", workerName, err)
 		return

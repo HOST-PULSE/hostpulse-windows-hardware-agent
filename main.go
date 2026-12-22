@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"time"
 	"windows-hardware-agent/services"
 )
 
@@ -82,7 +83,7 @@ func main() {
 
 	metricsURL := os.Getenv("HOSTPULSE_HARDWARE_URL")
 	if metricsURL == "" {
-		metricsURL = "https://zedform.kz"
+		metricsURL = "https://hostpulse.link"
 	}
 
 	agentToken := os.Getenv("HOSTPULSE_TOKEN")
@@ -92,6 +93,9 @@ func main() {
 	}
 
 	fmt.Printf(" [INFO] Базовый эндпоинт: %s\n", metricsURL)
+
+	edgeRouter := services.InitEdgeClient(metricsURL, 6, 20*time.Second)
+	defer edgeRouter.Stop()
 
 	// Разовый запуск паспорта инвентаризации
 	services.SendStaticHardwareInfo(metricsURL, agentToken)
